@@ -1,98 +1,119 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function TaskFlow() {
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <View style={styles.container}>
+      {/* Header */}
+      <View style={headerStyles.headerContainer}>
+        <Text style={headerStyles.headerTitle}>TaskFlow</Text>
+      </View>
+
+      {/* Input Row */}
+      <View style={styles.inputRow}>
+        <TextInput
+          placeholder="Enter Task"
+          placeholderTextColor="#888"
+          style={styles.input}
+        />
+
+        <TouchableOpacity style={styles.addButton}>
+          <Text style={styles.addIcon}>+</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Static Tasks */}
+      <View style={styles.taskList}>
+        <View style={styles.taskRow}>
+          <Text style={styles.checkbox}>☐</Text>
+          <Text style={styles.taskText}>Study React Native</Text>
+        </View>
+
+        <View style={styles.taskRow}>
+          <Text style={styles.checkbox}>☐</Text>
+          <Text style={styles.taskText}>Finish Assignment</Text>
+        </View>
+      </View>
+    </View>
   );
 }
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
+/* Header Styles Group */
+const headerStyles = StyleSheet.create({
+  headerContainer: {
+    marginBottom: 30,
+  },
+  headerTitle: {
+    fontSize: 32,
+    fontWeight: "bold",
+    color: "#222",
+  },
+});
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 20,
+    paddingTop: 70,
   },
-  safeArea: {
+
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 30,
+  },
+
+  input: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    backgroundColor: "#F5F5F5",
+    borderRadius: 12,
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    fontSize: 16,
+    marginRight: 10,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+
+  addButton: {
+    width: 50,
+    height: 50,
+    backgroundColor: "#4F46E5",
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
   },
-  title: {
-    textAlign: 'center',
+
+  addIcon: {
+    color: "#FFFFFF",
+    fontSize: 24,
+    fontWeight: "bold",
   },
-  code: {
-    textTransform: 'uppercase',
+
+  taskList: {
+    gap: 15,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+
+  taskRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F9F9F9",
+    padding: 15,
+    borderRadius: 12,
+  },
+
+  checkbox: {
+    fontSize: 22,
+    color: "#555",
+  },
+
+  taskText: {
+    marginLeft: 12,
+    fontSize: 16,
+    color: "#333",
   },
 });
