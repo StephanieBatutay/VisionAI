@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   FlatList,
@@ -9,54 +9,94 @@ import {
   View,
 } from "react-native";
 
+import { supabase } from "../../lib/supabase";
+
 interface Task {
   id: string;
   text: string;
   completed: boolean;
+  created_at?: string;
 }
 
 export default function TaskFlow() {
   const [task, setTask] = useState("");
+  const [tasks, setTasks] = useState<Task[]>([]);
 
-  const [tasks, setTasks] = useState<Task[]>([
-    {
-      id: "1",
-      text: "Study React Native",
-      completed: false,
-    },
-    {
-      id: "2",
-      text: "Finish Assignment",
-      completed: false,
-    },
-  ]);
+  // =========================
+  // LOAD TASKS
+  // =========================
+  const loadTasks = async () => {
+    const { data, error } = await supabase
+      .from("tasks")
+      .select("*")
+      .order("created_at", { ascending: false });
 
-  const addTask = () => {
+    if (error) {
+      console.log("LOAD ERROR:", error);
+      return;
+    }
+
+    setTasks(data || []);
+  };
+
+  useEffect(() => {
+    loadTasks();
+  }, []);
+
+  // =========================
+  // ADD TASK
+  // =========================
+  const addTask = async () => {
     if (!task.trim()) {
       Alert.alert("Empty Task", "Please enter a task.");
       return;
     }
 
-    const newTask: Task = {
-      id: Date.now().toString(),
-      text: task.trim(),
-      completed: false,
-    };
+    const { error } = await supabase.from("tasks").insert([
+      {
+        text: task.trim(),
+        completed: false,
+      },
+    ]);
 
-    setTasks((prevTasks) => [...prevTasks, newTask]);
+    if (error) {
+      console.log("INSERT ERROR:", error);
+      return;
+    }
+
     setTask("");
+    loadTasks();
   };
 
-  const toggleTask = (id: string) => {
-    setTasks((prevTasks) =>
-      prevTasks.map((item) =>
-        item.id === id ? { ...item, completed: !item.completed } : item,
-      ),
-    );
+  // =========================
+  // TOGGLE TASK
+  // =========================
+  const toggleTask = async (item: Task) => {
+    const { error } = await supabase
+      .from("tasks")
+      .update({ completed: !item.completed })
+      .eq("id", item.id);
+
+    if (error) {
+      console.log("TOGGLE ERROR:", error);
+      return;
+    }
+
+    loadTasks();
   };
 
-  const deleteTask = (id: string) => {
-    setTasks((prevTasks) => prevTasks.filter((item) => item.id !== id));
+  // =========================
+  // DELETE TASK
+  // =========================
+  const deleteTask = async (id: string) => {
+    const { error } = await supabase.from("tasks").delete().eq("id", id);
+
+    if (error) {
+      console.log("DELETE ERROR:", error);
+      return;
+    }
+
+    loadTasks();
   };
 
   return (
@@ -64,6 +104,7 @@ export default function TaskFlow() {
       <Text style={styles.title}>TaskFlow</Text>
       <Text style={styles.subtitle}>Organize your tasks efficiently</Text>
 
+      {/* INPUT */}
       <View style={styles.inputContainer}>
         <TextInput
           placeholder="Enter a task..."
@@ -78,30 +119,30 @@ export default function TaskFlow() {
         </TouchableOpacity>
       </View>
 
+      {/* TASK LIST */}
       <Text style={styles.sectionTitle}>My Tasks ({tasks.length})</Text>
 
       <FlatList
         data={tasks}
         keyExtractor={(item) => item.id}
-        showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <Text style={styles.emptyText}>No tasks available.</Text>
         }
         renderItem={({ item }) => (
           <View style={styles.taskCard}>
-            <TouchableOpacity
-              style={styles.checkboxContainer}
-              onPress={() => toggleTask(item.id)}
-            >
+            {/* TOGGLE */}
+            <TouchableOpacity onPress={() => toggleTask(item)}>
               <Text style={styles.checkbox}>{item.completed ? "☑" : "☐"}</Text>
             </TouchableOpacity>
 
+            {/* TEXT */}
             <Text
               style={[styles.taskText, item.completed && styles.completedTask]}
             >
               {item.text}
             </Text>
 
+            {/* DELETE */}
             <TouchableOpacity onPress={() => deleteTask(item.id)}>
               <Text style={styles.deleteButton}>🗑️</Text>
             </TouchableOpacity>
@@ -112,6 +153,9 @@ export default function TaskFlow() {
   );
 }
 
+// =========================
+// STYLES (UNCHANGED UI)
+// =========================
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -180,13 +224,10 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
 
-  checkboxContainer: {
-    marginRight: 12,
-  },
-
   checkbox: {
     fontSize: 24,
     color: "#4F46E5",
+    marginRight: 12,
   },
 
   taskText: {
