@@ -1,4 +1,7 @@
+import { useState } from "react";
 import {
+  Alert,
+  FlatList,
   StyleSheet,
   Text,
   TextInput,
@@ -6,114 +9,205 @@ import {
   View,
 } from "react-native";
 
+interface Task {
+  id: string;
+  text: string;
+  completed: boolean;
+}
+
 export default function TaskFlow() {
+  const [task, setTask] = useState("");
+
+  const [tasks, setTasks] = useState<Task[]>([
+    {
+      id: "1",
+      text: "Study React Native",
+      completed: false,
+    },
+    {
+      id: "2",
+      text: "Finish Assignment",
+      completed: false,
+    },
+  ]);
+
+  const addTask = () => {
+    if (!task.trim()) {
+      Alert.alert("Empty Task", "Please enter a task.");
+      return;
+    }
+
+    const newTask: Task = {
+      id: Date.now().toString(),
+      text: task.trim(),
+      completed: false,
+    };
+
+    setTasks((prevTasks) => [...prevTasks, newTask]);
+    setTask("");
+  };
+
+  const toggleTask = (id: string) => {
+    setTasks((prevTasks) =>
+      prevTasks.map((item) =>
+        item.id === id ? { ...item, completed: !item.completed } : item,
+      ),
+    );
+  };
+
+  const deleteTask = (id: string) => {
+    setTasks((prevTasks) => prevTasks.filter((item) => item.id !== id));
+  };
+
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={headerStyles.headerContainer}>
-        <Text style={headerStyles.headerTitle}>TaskFlow</Text>
-      </View>
+      <Text style={styles.title}>TaskFlow</Text>
+      <Text style={styles.subtitle}>Organize your tasks efficiently</Text>
 
-      {/* Input Row */}
-      <View style={styles.inputRow}>
+      <View style={styles.inputContainer}>
         <TextInput
-          placeholder="Enter Task"
-          placeholderTextColor="#888"
+          placeholder="Enter a task..."
+          placeholderTextColor="#999"
+          value={task}
+          onChangeText={setTask}
           style={styles.input}
         />
 
-        <TouchableOpacity style={styles.addButton}>
-          <Text style={styles.addIcon}>+</Text>
+        <TouchableOpacity style={styles.addButton} onPress={addTask}>
+          <Text style={styles.addButtonText}>Add</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Static Tasks */}
-      <View style={styles.taskList}>
-        <View style={styles.taskRow}>
-          <Text style={styles.checkbox}>☐</Text>
-          <Text style={styles.taskText}>Study React Native</Text>
-        </View>
+      <Text style={styles.sectionTitle}>My Tasks ({tasks.length})</Text>
 
-        <View style={styles.taskRow}>
-          <Text style={styles.checkbox}>☐</Text>
-          <Text style={styles.taskText}>Finish Assignment</Text>
-        </View>
-      </View>
+      <FlatList
+        data={tasks}
+        keyExtractor={(item) => item.id}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>No tasks available.</Text>
+        }
+        renderItem={({ item }) => (
+          <View style={styles.taskCard}>
+            <TouchableOpacity
+              style={styles.checkboxContainer}
+              onPress={() => toggleTask(item.id)}
+            >
+              <Text style={styles.checkbox}>{item.completed ? "☑" : "☐"}</Text>
+            </TouchableOpacity>
+
+            <Text
+              style={[styles.taskText, item.completed && styles.completedTask]}
+            >
+              {item.text}
+            </Text>
+
+            <TouchableOpacity onPress={() => deleteTask(item.id)}>
+              <Text style={styles.deleteButton}>🗑️</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      />
     </View>
   );
 }
 
-/* Header Styles Group */
-const headerStyles = StyleSheet.create({
-  headerContainer: {
-    marginBottom: 30,
-  },
-  headerTitle: {
-    fontSize: 32,
-    fontWeight: "bold",
-    color: "#222",
-  },
-});
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
-    paddingHorizontal: 20,
+    backgroundColor: "#F4F7FC",
     paddingTop: 70,
+    paddingHorizontal: 20,
   },
 
-  inputRow: {
+  title: {
+    fontSize: 34,
+    fontWeight: "bold",
+    color: "#1E293B",
+  },
+
+  subtitle: {
+    fontSize: 15,
+    color: "#64748B",
+    marginTop: 5,
+    marginBottom: 25,
+  },
+
+  inputContainer: {
     flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 30,
+    marginBottom: 25,
   },
 
   input: {
     flex: 1,
-    backgroundColor: "#F5F5F5",
-    borderRadius: 12,
+    height: 55,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 15,
     paddingHorizontal: 15,
-    paddingVertical: 12,
     fontSize: 16,
     marginRight: 10,
+    elevation: 2,
   },
 
   addButton: {
-    width: 50,
-    height: 50,
     backgroundColor: "#4F46E5",
-    borderRadius: 12,
+    borderRadius: 15,
     justifyContent: "center",
     alignItems: "center",
+    paddingHorizontal: 22,
   },
 
-  addIcon: {
+  addButtonText: {
     color: "#FFFFFF",
-    fontSize: 24,
-    fontWeight: "bold",
+    fontSize: 16,
+    fontWeight: "600",
   },
 
-  taskList: {
-    gap: 15,
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: "600",
+    color: "#1E293B",
+    marginBottom: 15,
   },
 
-  taskRow: {
+  taskCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F9F9F9",
-    padding: 15,
-    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    padding: 16,
+    borderRadius: 16,
+    marginBottom: 12,
+    elevation: 2,
+  },
+
+  checkboxContainer: {
+    marginRight: 12,
   },
 
   checkbox: {
-    fontSize: 22,
-    color: "#555",
+    fontSize: 24,
+    color: "#4F46E5",
   },
 
   taskText: {
-    marginLeft: 12,
+    flex: 1,
     fontSize: 16,
-    color: "#333",
+    color: "#334155",
+  },
+
+  completedTask: {
+    textDecorationLine: "line-through",
+    color: "#94A3B8",
+  },
+
+  deleteButton: {
+    fontSize: 20,
+  },
+
+  emptyText: {
+    textAlign: "center",
+    color: "#94A3B8",
+    marginTop: 40,
+    fontSize: 16,
   },
 });
