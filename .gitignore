@@ -31,12 +31,14 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
+.env.*
 .env*.local
+lib/.env
+!.env.example
 
-# typescript
+# TypeScript
 *.tsbuildinfo
-
-example
 
 # generated native folders
 /ios
